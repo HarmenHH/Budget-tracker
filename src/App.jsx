@@ -49,6 +49,12 @@ const CURRENCIES = [
   { code: 'JPY', symbol: '¥', locale: 'ja-JP' },
 ];
 
+// Bottom-safe-area + extra buffer (~0.5cm tilt) so iPhone home indicator zone is never hit
+const SAFE_BOTTOM = 'calc(env(safe-area-inset-bottom, 0px) + 0.5rem)';
+const FAB_BOTTOM = 'calc(5rem + env(safe-area-inset-bottom, 0px) + 0.5rem)';
+const TOAST_BOTTOM = 'calc(9rem + env(safe-area-inset-bottom, 0px) + 0.5rem)';
+const MAIN_PB = 'calc(6rem + env(safe-area-inset-bottom, 0px) + 0.5rem)';
+
 // ============================================================
 // HOOKS
 // ============================================================
@@ -940,7 +946,10 @@ export default function App() {
   const bgClass = dark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900';
 
   return (
-    <div className={`min-h-screen ${bgClass} pb-24 max-w-md mx-auto relative transition-colors`}>
+    <div
+      className={`min-h-screen ${bgClass} max-w-md mx-auto relative transition-colors overflow-x-hidden`}
+      style={{ paddingBottom: MAIN_PB }}
+    >
       {tab === 'home' && (
         <HomeView
           accent={accent} dark={dark} fmt={fmt} fmtShort={fmtShort}
@@ -1004,13 +1013,18 @@ export default function App() {
         <button
           aria-label="Nieuwe transactie toevoegen"
           onClick={() => { setAddPrefill(null); setShowAdd(true); }}
-          className={`fixed bottom-20 right-4 w-14 h-14 rounded-full ${accent.solid} ${accent.solidActive} active:scale-95 transition shadow-lg flex items-center justify-center z-30`}
+          className={`fixed right-4 w-14 h-14 rounded-full ${accent.solid} ${accent.solidActive} active:scale-95 transition shadow-lg flex items-center justify-center z-30`}
+          style={{ bottom: FAB_BOTTOM }}
         >
           <Plus className="w-7 h-7 text-white" strokeWidth={2.5} aria-hidden="true" />
         </button>
       )}
 
-      <nav aria-label="Hoofdnavigatie" className={`fixed bottom-0 left-0 right-0 max-w-md mx-auto ${dark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'} border-t z-20`}>
+      <nav
+        aria-label="Hoofdnavigatie"
+        className={`fixed bottom-0 left-0 right-0 max-w-md mx-auto ${dark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'} border-t z-20`}
+        style={{ paddingBottom: SAFE_BOTTOM }}
+      >
         <div className="grid grid-cols-4 h-16">
           {[
             { id: 'home', icon: Home, label: 'Maand' },
@@ -1113,7 +1127,12 @@ export default function App() {
       )}
 
       {toast && (
-        <div role="status" aria-live="polite" className="fixed bottom-36 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2 rounded-full text-sm shadow-lg z-50 flex items-center gap-3">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2 rounded-full text-sm shadow-lg z-50 flex items-center gap-3"
+          style={{ bottom: TOAST_BOTTOM }}
+        >
           <Check className="w-4 h-4" aria-hidden="true" /> <span>{toast.msg}</span>
           {toast.undoAction && (
             <button onClick={() => { toast.undoAction(); setToast(null); }} className="font-semibold underline text-xs">Ongedaan</button>
@@ -1170,20 +1189,20 @@ function InsightsCard({ insights, dark, onDismiss }) {
   return (
     <div className={`${cardBg} rounded-2xl shadow-sm border overflow-hidden mb-4`}>
       <div className={`flex items-center justify-between px-4 py-2.5 border-b ${dark ? 'border-slate-700' : 'border-slate-100'}`}>
-        <div className="flex items-center gap-2">
-          <Lightbulb className="w-3.5 h-3.5 text-amber-500" aria-hidden="true" />
+        <div className="flex items-center gap-2 min-w-0">
+          <Lightbulb className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" aria-hidden="true" />
           <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Inzichten</span>
           <span className="text-xs text-slate-400">{idx + 1}/{insights.length}</span>
         </div>
-        <button aria-label="Inzichten verbergen" onClick={onDismiss} className="text-slate-400 active:text-slate-600 p-1">
+        <button aria-label="Inzichten verbergen" onClick={onDismiss} className="text-slate-400 active:text-slate-600 p-1 flex-shrink-0">
           <X className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
       </div>
       <div className="flex items-center px-2 py-3">
-        <button aria-label="Vorig inzicht" disabled={idx === 0} onClick={() => setIdx(i => Math.max(0, i - 1))} className="p-2 disabled:opacity-30">
+        <button aria-label="Vorig inzicht" disabled={idx === 0} onClick={() => setIdx(i => Math.max(0, i - 1))} className="p-2 disabled:opacity-30 flex-shrink-0">
           <ChevronLeft className="w-4 h-4 text-slate-400" aria-hidden="true" />
         </button>
-        <div className="flex-1 flex items-center gap-3 px-1 min-h-12">
+        <div className="flex-1 flex items-center gap-3 px-1 min-h-12 min-w-0">
           <div className="w-10 h-10 rounded-full flex items-center justify-center text-xl flex-shrink-0" style={{ backgroundColor: insights[idx].color + '20' }} aria-hidden="true">
             {insights[idx].icon}
           </div>
@@ -1192,7 +1211,7 @@ function InsightsCard({ insights, dark, onDismiss }) {
             <div className="text-xs text-slate-500 leading-snug">{insights[idx].text}</div>
           </div>
         </div>
-        <button aria-label="Volgend inzicht" disabled={idx === insights.length - 1} onClick={() => setIdx(i => Math.min(insights.length - 1, i + 1))} className="p-2 disabled:opacity-30">
+        <button aria-label="Volgend inzicht" disabled={idx === insights.length - 1} onClick={() => setIdx(i => Math.min(insights.length - 1, i + 1))} className="p-2 disabled:opacity-30 flex-shrink-0">
           <ChevronRight className="w-4 h-4 text-slate-400" aria-hidden="true" />
         </button>
       </div>
@@ -1234,11 +1253,11 @@ function HomeView({
     <>
       <div className={`bg-gradient-to-br ${accent.from} ${accent.to} text-white px-5 pt-6 pb-8 rounded-b-3xl`}>
         <div className="flex items-center justify-between mb-4">
-          <div>
+          <div className="min-w-0">
             <p className="text-white text-opacity-70 text-xs">Mijn budget</p>
             <h1 className="text-xl font-bold">Overzicht</h1>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-shrink-0">
             <button aria-label="Zoeken" onClick={onShowSearch} className="w-10 h-10 rounded-full bg-white bg-opacity-20 active:bg-opacity-30 flex items-center justify-center">
               <Search className="w-5 h-5" aria-hidden="true" />
             </button>
@@ -1261,14 +1280,14 @@ function HomeView({
         </div>
 
         <div className="flex items-center justify-between mb-5">
-          <button aria-label="Vorige periode" onClick={() => periodMode === 'month' ? navMonth(-1) : navWeek(-1)} className="w-10 h-10 rounded-full bg-white bg-opacity-20 active:bg-opacity-30 flex items-center justify-center">
+          <button aria-label="Vorige periode" onClick={() => periodMode === 'month' ? navMonth(-1) : navWeek(-1)} className="w-10 h-10 rounded-full bg-white bg-opacity-20 active:bg-opacity-30 flex items-center justify-center flex-shrink-0">
             <ChevronLeft className="w-5 h-5" aria-hidden="true" />
           </button>
-          <button onClick={periodMode === 'month' ? onPickMonth : undefined} className="text-center px-3 py-1 active:bg-white active:bg-opacity-10 rounded-lg">
+          <button onClick={periodMode === 'month' ? onPickMonth : undefined} className="text-center px-3 py-1 active:bg-white active:bg-opacity-10 rounded-lg min-w-0">
             <div className="text-lg font-bold">{periodInfo.title}</div>
             <div className="text-xs text-white text-opacity-80">{periodInfo.label}</div>
           </button>
-          <button aria-label="Volgende periode" onClick={() => periodMode === 'month' ? navMonth(1) : navWeek(1)} className="w-10 h-10 rounded-full bg-white bg-opacity-20 active:bg-opacity-30 flex items-center justify-center">
+          <button aria-label="Volgende periode" onClick={() => periodMode === 'month' ? navMonth(1) : navWeek(1)} className="w-10 h-10 rounded-full bg-white bg-opacity-20 active:bg-opacity-30 flex items-center justify-center flex-shrink-0">
             <ChevronRight className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
@@ -1303,10 +1322,10 @@ function HomeView({
 
         {searchQuery && (
           <div className={`${dark ? 'bg-slate-800' : 'bg-white'} rounded-xl shadow-sm border ${dark ? 'border-slate-700' : 'border-slate-200'} p-2 mb-3 flex items-center gap-2 text-xs`}>
-            <Search className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+            <Search className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" aria-hidden="true" />
             <span className="flex-1 truncate">Zoekresultaten voor "<span className="font-semibold">{searchQuery}</span>"</span>
-            <span className="text-slate-400">{txs.length}</span>
-            <button aria-label="Zoekopdracht wissen" onClick={() => setSearchQuery('')} className="text-slate-400 active:text-slate-600 p-0.5">
+            <span className="text-slate-400 flex-shrink-0">{txs.length}</span>
+            <button aria-label="Zoekopdracht wissen" onClick={() => setSearchQuery('')} className="text-slate-400 active:text-slate-600 p-0.5 flex-shrink-0">
               <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
@@ -1414,7 +1433,7 @@ function HomeView({
 
 function StatTile({ icon, bg, label, value }) {
   return (
-    <div className="flex flex-col items-center text-center">
+    <div className="flex flex-col items-center text-center min-w-0">
       <div className={`w-7 h-7 rounded-full ${bg} bg-opacity-30 flex items-center justify-center mb-1`}>{icon}</div>
       <p className="text-xs text-white text-opacity-80 leading-tight">{label}</p>
       <p className="text-xs font-semibold truncate max-w-full">{value}</p>
@@ -1527,14 +1546,14 @@ function CategoryChart({ accent, dark, fmt, fmtShort, pieData, prevCatTotals, tr
                 const isActive = activeIdx === i;
                 return (
                   <button key={d.name} onClick={() => setPinnedIdx(prev => prev === i ? null : i)} onMouseEnter={() => setHoverIdx(i)} onMouseLeave={() => setHoverIdx(null)} className={`w-full flex items-center gap-2 rounded-lg px-1 py-0.5 transition ${isActive ? (dark ? 'bg-slate-700' : 'bg-slate-100') : ''}`}>
-                    <span className="text-base" aria-hidden="true">{d.emoji}</span>
+                    <span className="text-base flex-shrink-0" aria-hidden="true">{d.emoji}</span>
                     <div className="flex-1 min-w-0">
                       <div className="flex justify-between text-xs">
                         <span className="truncate font-medium flex items-center gap-1">
                           {d.name}
                           {d.type === 'sparen' && <span className="text-indigo-500" aria-label="Sparen">🐖</span>}
                         </span>
-                        <span className="text-slate-500 ml-1">{pct}%</span>
+                        <span className="text-slate-500 ml-1 flex-shrink-0">{pct}%</span>
                       </div>
                       <div className={`h-1 ${dark ? 'bg-slate-700' : 'bg-slate-100'} rounded-full overflow-hidden mt-0.5`}>
                         <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, backgroundColor: d.color }} />
@@ -1612,7 +1631,7 @@ function CategoryChart({ accent, dark, fmt, fmtShort, pieData, prevCatTotals, tr
                         <div className={`flex-1 h-1.5 ${dark ? 'bg-slate-700' : 'bg-slate-100'} rounded-full overflow-hidden`}>
                           <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: d.color }} />
                         </div>
-                        <span className="text-xs text-slate-500 w-8 text-right">{pct}%</span>
+                        <span className="text-xs text-slate-500 w-8 text-right flex-shrink-0">{pct}%</span>
                       </div>
                     </div>
                   </button>
@@ -1629,12 +1648,12 @@ function CategoryChart({ accent, dark, fmt, fmtShort, pieData, prevCatTotals, tr
         {pinnedCat && pinnedTxs.length > 0 && (
           <div className={`mt-4 pt-3 border-t ${dark ? 'border-slate-700' : 'border-slate-100'}`}>
             <div className="flex items-center justify-between mb-2 px-1">
-              <div className="flex items-center gap-1.5 text-xs font-semibold">
+              <div className="flex items-center gap-1.5 text-xs font-semibold min-w-0">
                 <span aria-hidden="true">{pinnedCat.emoji}</span>
                 <span className="truncate">{pinnedCat.name}</span>
-                <span className="text-slate-400 font-normal">· {pinnedTxs.length}</span>
+                <span className="text-slate-400 font-normal flex-shrink-0">· {pinnedTxs.length}</span>
               </div>
-              <span className="text-xs font-semibold" style={{ color: pinnedCat.color }}>{fmt(pinnedCat.value)}</span>
+              <span className="text-xs font-semibold flex-shrink-0" style={{ color: pinnedCat.color }}>{fmt(pinnedCat.value)}</span>
             </div>
             <div className="space-y-0.5 max-h-64 overflow-y-auto">
               {pinnedTxs.map(t => {
@@ -1663,7 +1682,7 @@ function CategoryChart({ accent, dark, fmt, fmtShort, pieData, prevCatTotals, tr
 }
 
 // ============================================================
-// SWIPE ROW
+// SWIPE ROW — met tap-vertraging tegen per-ongeluk-selecties
 // ============================================================
 function SwipeRow({ tx, cats, goals, fmt, dark, accent, isOutlier, bulkMode, selected, onLongPress, onDelete, onSelect }) {
   const [offset, setOffset] = useState(0);
@@ -1675,13 +1694,18 @@ function SwipeRow({ tx, cats, goals, fmt, dark, accent, isOutlier, bulkMode, sel
   const offsetRef = useRef(0);
   const directionLocked = useRef(null);
   const longPressTimer = useRef(null);
+  const touchStartTime = useRef(0);
+  const isTouchInput = useRef(false);
 
   const DEADZONE = 20;
   const CLOSE_THRESHOLD = 80;
   const MAX_OFFSET = 110;
   const REVEAL_OFFSET = 96;
+  const MIN_TAP_MS = 70;  // FIX 1: minimum tikduur tegen per-ongeluk-selecties
+  const MOVE_THRESHOLD = 5;
 
   useEffect(() => { offsetRef.current = offset; }, [offset]);
+  useEffect(() => () => { if (longPressTimer.current) clearTimeout(longPressTimer.current); }, []);
 
   const cat = findCat(tx.cat, cats);
   const isInkomst = cat.type === 'inkomst';
@@ -1691,7 +1715,9 @@ function SwipeRow({ tx, cats, goals, fmt, dark, accent, isOutlier, bulkMode, sel
   const isVirtual = !!tx.virtual;
   const bulkLocked = bulkMode && isVirtual;
 
-  const startDrag = (clientX, clientY) => {
+  const startDrag = (clientX, clientY, fromTouch) => {
+    touchStartTime.current = Date.now();
+    isTouchInput.current = !!fromTouch;
     startX.current = clientX;
     startY.current = clientY;
     moved.current = false;
@@ -1712,6 +1738,13 @@ function SwipeRow({ tx, cats, goals, fmt, dark, accent, isOutlier, bulkMode, sel
     const absX = Math.abs(diffX);
     const absY = Math.abs(diffY);
 
+    // FIX 1: ELKE significante beweging (X of Y) telt als "moved" — voorkomt
+    // dat een tap aan het einde van scrollen onbedoeld de transactie opent
+    if (absX > MOVE_THRESHOLD || absY > MOVE_THRESHOLD) {
+      moved.current = true;
+      if (longPressTimer.current) clearTimeout(longPressTimer.current);
+    }
+
     if (directionLocked.current === null) {
       if (absX < 8 && absY < 8) return;
       if (absX > absY * 1.5) directionLocked.current = 'horizontal';
@@ -1719,11 +1752,6 @@ function SwipeRow({ tx, cats, goals, fmt, dark, accent, isOutlier, bulkMode, sel
     }
 
     if (directionLocked.current === 'vertical') return;
-
-    if (absX > 5) {
-      moved.current = true;
-      if (longPressTimer.current) clearTimeout(longPressTimer.current);
-    }
 
     if (diffX < 0) {
       const adjusted = Math.min(0, diffX + DEADZONE);
@@ -1747,6 +1775,12 @@ function SwipeRow({ tx, cats, goals, fmt, dark, accent, isOutlier, bulkMode, sel
 
   const handleClick = () => {
     if (moved.current) return;
+    // FIX 1: minimum tikduur — alleen voor touch input (muis op desktop kan
+    // sneller zijn). Dit blokkeert per-ongeluk-tikjes tijdens scrollen.
+    if (isTouchInput.current) {
+      const elapsed = Date.now() - touchStartTime.current;
+      if (touchStartTime.current > 0 && elapsed < MIN_TAP_MS) return;
+    }
     if (confirming) { setOffset(0); setConfirming(false); }
     else onSelect();
   };
@@ -1769,11 +1803,11 @@ function SwipeRow({ tx, cats, goals, fmt, dark, accent, isOutlier, bulkMode, sel
         aria-label={`${tx.desc}, ${tx.cat}, ${dayLabel}, ${amountSign}${fmt(tx.amount)}`}
         className={`${dark ? 'bg-slate-800' : 'bg-white'} ${outlierBorder} relative flex items-center gap-3 px-4 py-3 transition-transform cursor-pointer select-none ${selected ? (dark ? accent.bgLightDark : accent.bgLight) : ''} ${bulkLocked ? 'opacity-50' : ''}`}
         style={{ transform: `translateX(${offset}px)`, transitionDuration: draggingRef.current ? '0ms' : '180ms' }}
-        onTouchStart={(e) => startDrag(e.touches[0].clientX, e.touches[0].clientY)}
+        onTouchStart={(e) => startDrag(e.touches[0].clientX, e.touches[0].clientY, true)}
         onTouchMove={(e) => moveDrag(e.touches[0].clientX, e.touches[0].clientY)}
         onTouchEnd={endDrag}
         onTouchCancel={endDrag}
-        onMouseDown={(e) => startDrag(e.clientX, e.clientY)}
+        onMouseDown={(e) => startDrag(e.clientX, e.clientY, false)}
         onMouseMove={(e) => moveDrag(e.clientX, e.clientY)}
         onMouseUp={endDrag}
         onMouseLeave={endDrag}
@@ -1820,7 +1854,7 @@ function SwipeRow({ tx, cats, goals, fmt, dark, accent, isOutlier, bulkMode, sel
             )}
           </div>
         </div>
-        <div className={`font-semibold text-sm whitespace-nowrap ${amountColor}`}>
+        <div className={`font-semibold text-sm whitespace-nowrap flex-shrink-0 ${amountColor}`}>
           {amountSign}{fmt(tx.amount)}
         </div>
       </div>
@@ -1839,21 +1873,21 @@ function YearView({ accent, dark, fmt, fmtShort, year, setYear, data, stats, sta
     <>
       <div className={`bg-gradient-to-br ${accent.from} ${accent.to} text-white px-5 pt-6 pb-8 rounded-b-3xl`}>
         <div className="flex items-center justify-between mb-5">
-          <div>
+          <div className="min-w-0">
             <p className="text-white text-opacity-70 text-xs">Jaaroverzicht</p>
             <h1 className="text-xl font-bold">{year}</h1>
           </div>
-          <button aria-label="Instellingen" onClick={onSettings} className="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center">
+          <button aria-label="Instellingen" onClick={onSettings} className="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center flex-shrink-0">
             <Settings className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
         <div className="flex items-center justify-between mb-5">
-          <button aria-label="Vorig jaar" onClick={() => setYear(year - 1)} className="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center">
+          <button aria-label="Vorig jaar" onClick={() => setYear(year - 1)} className="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center flex-shrink-0">
             <ChevronLeft className="w-5 h-5" aria-hidden="true" />
           </button>
           <p className="text-sm text-white text-opacity-80">Begindag: dag {startDay}</p>
-          <button aria-label="Volgend jaar" onClick={() => setYear(year + 1)} className="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center">
+          <button aria-label="Volgend jaar" onClick={() => setYear(year + 1)} className="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center flex-shrink-0">
             <ChevronRight className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
@@ -1862,9 +1896,9 @@ function YearView({ accent, dark, fmt, fmtShort, year, setYear, data, stats, sta
           <p className="text-white text-opacity-80 text-xs mb-1">Totaal saldo</p>
           <p className="text-3xl font-bold mb-3">{fmt(stats.saldo)}</p>
           <div className="grid grid-cols-3 gap-2">
-            <div><p className="text-xs text-white text-opacity-80">Inkomsten</p><p className="text-sm font-semibold">{fmtShort(stats.inkomst)}</p></div>
-            <div><p className="text-xs text-white text-opacity-80">Uitgaven</p><p className="text-sm font-semibold">{fmtShort(stats.uitgave)}</p></div>
-            <div><p className="text-xs text-white text-opacity-80">Gespaard</p><p className="text-sm font-semibold">{fmtShort(stats.gespaard)}</p></div>
+            <div className="min-w-0"><p className="text-xs text-white text-opacity-80">Inkomsten</p><p className="text-sm font-semibold truncate">{fmtShort(stats.inkomst)}</p></div>
+            <div className="min-w-0"><p className="text-xs text-white text-opacity-80">Uitgaven</p><p className="text-sm font-semibold truncate">{fmtShort(stats.uitgave)}</p></div>
+            <div className="min-w-0"><p className="text-xs text-white text-opacity-80">Gespaard</p><p className="text-sm font-semibold truncate">{fmtShort(stats.gespaard)}</p></div>
           </div>
         </div>
       </div>
@@ -1919,8 +1953,8 @@ function YearView({ accent, dark, fmt, fmtShort, year, setYear, data, stats, sta
                           <span className="text-indigo-600">🐖{fmtShort(m.gespaard)}</span>
                         </div>
                       </div>
-                      <div className={`text-sm font-semibold ${m.saldo >= 0 ? '' : 'text-rose-600'}`}>{fmtShort(m.saldo)}</div>
-                      <ChevronRight className="w-4 h-4 text-slate-300" aria-hidden="true" />
+                      <div className={`text-sm font-semibold ${m.saldo >= 0 ? '' : 'text-rose-600'} flex-shrink-0`}>{fmtShort(m.saldo)}</div>
+                      <ChevronRight className="w-4 h-4 text-slate-300 flex-shrink-0" aria-hidden="true" />
                     </button>
                   );
                 })}
@@ -1952,11 +1986,11 @@ function BudgetView({ accent, dark, fmt, fmtShort, cats, setCats, stats, periodL
     <>
       <div className={`bg-gradient-to-br ${accent.from} ${accent.to} text-white px-5 pt-6 pb-8 rounded-b-3xl`}>
         <div className="flex items-center justify-between mb-5">
-          <div>
+          <div className="min-w-0">
             <p className="text-white text-opacity-70 text-xs">Budgetten</p>
-            <h1 className="text-xl font-bold">{periodLabel}</h1>
+            <h1 className="text-xl font-bold truncate">{periodLabel}</h1>
           </div>
-          <button aria-label="Instellingen" onClick={onSettings} className="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center">
+          <button aria-label="Instellingen" onClick={onSettings} className="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center flex-shrink-0">
             <Settings className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
@@ -1992,10 +2026,10 @@ function BudgetView({ accent, dark, fmt, fmtShort, cats, setCats, stats, periodL
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-10 h-10 rounded-full flex items-center justify-center text-lg flex-shrink-0" style={{ backgroundColor: c.color + '20' }} aria-hidden="true">{c.emoji}</div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-sm">{c.name}</div>
+                  <div className="font-semibold text-sm truncate">{c.name}</div>
                   <div className="text-xs text-slate-500">{fmt(spent)} {budget > 0 && <>/ {fmt(budget)}</>}</div>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 flex-shrink-0">
                   <span className="text-slate-400 text-sm" aria-hidden="true">€</span>
                   <input aria-label={`Budget voor ${c.name}`} type="number" value={budget || ''} onChange={e => updateBudget(c.name, e.target.value)} placeholder="0" className={`w-20 px-2 py-1.5 rounded-lg text-right text-sm ${dark ? 'bg-slate-700 text-slate-100' : 'bg-slate-100'} focus:outline-none focus:ring-2 ${accent.ring}`} />
                 </div>
@@ -2045,11 +2079,11 @@ function GoalsView({ accent, dark, fmt, fmtShort, goals, transactions, cats, sta
     <>
       <div className={`bg-gradient-to-br ${accent.from} ${accent.to} text-white px-5 pt-6 pb-8 rounded-b-3xl`}>
         <div className="flex items-center justify-between mb-5">
-          <div>
+          <div className="min-w-0">
             <p className="text-white text-opacity-70 text-xs">Spaardoelen</p>
             <h1 className="text-xl font-bold">{goals.length} {goals.length === 1 ? 'doel' : 'doelen'}</h1>
           </div>
-          <button aria-label="Instellingen" onClick={onSettings} className="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center">
+          <button aria-label="Instellingen" onClick={onSettings} className="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center flex-shrink-0">
             <Settings className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
@@ -2085,18 +2119,18 @@ function GoalsView({ accent, dark, fmt, fmtShort, goals, transactions, cats, sta
               <div className="flex items-start gap-3 mb-3">
                 <div className="w-12 h-12 rounded-full flex items-center justify-center text-2xl flex-shrink-0" style={{ backgroundColor: (g.color || '#6366f1') + '20' }} aria-hidden="true">{g.emoji}</div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-semibold flex items-center gap-1.5">
+                  <div className="font-semibold flex items-center gap-1.5 truncate">
                     {g.name}
-                    {done && <Check className="w-4 h-4 text-emerald-500" aria-label="Doel bereikt" />}
+                    {done && <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" aria-label="Doel bereikt" />}
                   </div>
-                  <div className="text-xs text-slate-500">{fmt(balance)} / {fmt(g.target)} · {pct.toFixed(0)}%</div>
+                  <div className="text-xs text-slate-500 truncate">{fmt(balance)} / {fmt(g.target)} · {pct.toFixed(0)}%</div>
                   {g.deadline && (
                     <div className="text-xs text-slate-400 mt-0.5">
                       {daysLeft > 0 ? `Nog ${daysLeft} dagen` : daysLeft === 0 ? 'Vandaag' : `${Math.abs(daysLeft)} dagen geleden`}
                     </div>
                   )}
                 </div>
-                <button aria-label={`${g.name} bewerken`} onClick={() => setEditing(g)} className="p-1.5 text-slate-400">
+                <button aria-label={`${g.name} bewerken`} onClick={() => setEditing(g)} className="p-1.5 text-slate-400 flex-shrink-0">
                   <Pencil className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
@@ -2141,7 +2175,7 @@ function GoalsView({ accent, dark, fmt, fmtShort, goals, transactions, cats, sta
                                 {t.scheduled && <span className="ml-1 text-amber-600">· gepland</span>}
                               </div>
                             </div>
-                            <div className={`text-xs font-semibold whitespace-nowrap ${t.scheduled ? 'text-slate-400' : 'text-indigo-600'}`}>+{fmtShort(t.amount)}</div>
+                            <div className={`text-xs font-semibold whitespace-nowrap flex-shrink-0 ${t.scheduled ? 'text-slate-400' : 'text-indigo-600'}`}>+{fmtShort(t.amount)}</div>
                           </button>
                         );
                       })}
@@ -2300,14 +2334,14 @@ function GoalPicker({ goals, value, onChange, accent, dark, fmt, transactions, c
         onClick={() => onChange(null)}
         className={`w-full flex items-center gap-3 p-2.5 rounded-xl border-2 transition ${!value ? `${accent.border} ${dark ? accent.bgLightDark : accent.bgLight}` : (dark ? 'border-slate-700 bg-slate-700' : 'border-slate-200 bg-white')}`}
       >
-        <div className={`w-9 h-9 rounded-full flex items-center justify-center ${dark ? 'bg-slate-600' : 'bg-slate-100'}`}>
+        <div className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 ${dark ? 'bg-slate-600' : 'bg-slate-100'}`}>
           <PiggyBank className="w-4 h-4 text-slate-400" aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0 text-left">
           <div className="text-sm font-medium">Algemeen sparen</div>
           <div className="text-xs text-slate-500">Niet gekoppeld aan een specifiek doel</div>
         </div>
-        {!value && <Check className={`w-5 h-5 ${dark ? accent.textDark : accent.text}`} aria-hidden="true" />}
+        {!value && <Check className={`w-5 h-5 ${dark ? accent.textDark : accent.text} flex-shrink-0`} aria-hidden="true" />}
       </button>
 
       {goals.map(g => {
@@ -2325,7 +2359,7 @@ function GoalPicker({ goals, value, onChange, accent, dark, fmt, transactions, c
             <div className="flex-1 min-w-0 text-left">
               <div className="text-sm font-medium truncate">{g.name}</div>
               <div className="text-xs text-slate-500 flex items-center gap-1.5">
-                <span>{fmt(balance)} / {fmt(g.target)}</span>
+                <span className="truncate">{fmt(balance)} / {fmt(g.target)}</span>
                 <div className={`flex-1 h-1 ${dark ? 'bg-slate-600' : 'bg-slate-200'} rounded-full overflow-hidden max-w-20`}>
                   <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: g.color || '#6366f1' }} />
                 </div>
@@ -2340,7 +2374,7 @@ function GoalPicker({ goals, value, onChange, accent, dark, fmt, transactions, c
 }
 
 // ============================================================
-// ADD SHEET — met auto-categorisatie
+// ADD SHEET
 // ============================================================
 function AddSheet({ accent, dark, settings, cats, goals, recentDescs, transactions, prefill, onClose, onAdd }) {
   const [type, setType] = useState(prefill?.type || 'uitgave');
@@ -2428,8 +2462,8 @@ function AddSheet({ accent, dark, settings, cats, goals, recentDescs, transactio
           </button>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-3xl font-bold text-slate-400" aria-hidden="true">€</span>
-          <input id="add-amount" type="text" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0,00" className="flex-1 text-3xl font-bold bg-transparent focus:outline-none placeholder-slate-300" autoFocus />
+          <span className="text-3xl font-bold text-slate-400 flex-shrink-0" aria-hidden="true">€</span>
+          <input id="add-amount" type="text" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0,00" className="flex-1 min-w-0 text-3xl font-bold bg-transparent focus:outline-none placeholder-slate-300" autoFocus />
         </div>
         <div className={`h-px mt-2 ${amount && !validAmount ? 'bg-rose-300' : (dark ? 'bg-slate-700' : 'bg-slate-200')}`} />
         {amount && !validAmount && (<p className="text-xs text-rose-600 mt-1" role="alert">Voer een bedrag groter dan 0 in</p>)}
@@ -2450,7 +2484,7 @@ function AddSheet({ accent, dark, settings, cats, goals, recentDescs, transactio
 
       <div className="mb-4">
         <label className="text-xs font-medium text-slate-500 block mb-1" htmlFor="add-date">Datum</label>
-        <div className="flex gap-1.5 mb-2">
+        <div className="flex gap-1.5 mb-2 flex-wrap">
           <button type="button" onClick={() => setDate(todayStr())} className={`px-3 py-1.5 rounded-full text-xs font-medium ${date === todayStr() ? `${accent.solid} text-white` : (dark ? 'bg-slate-700 text-slate-300' : 'bg-slate-100 text-slate-600')}`}>Vandaag</button>
           <button type="button" onClick={() => setDate(yesterdayStr())} className={`px-3 py-1.5 rounded-full text-xs font-medium ${date === yesterdayStr() ? `${accent.solid} text-white` : (dark ? 'bg-slate-700 text-slate-300' : 'bg-slate-100 text-slate-600')}`}>Gisteren</button>
         </div>
@@ -2471,9 +2505,9 @@ function AddSheet({ accent, dark, settings, cats, goals, recentDescs, transactio
         ) : (
           <div className="grid grid-cols-4 gap-2">
             {filtered.map(c => (
-              <button key={c.name} aria-pressed={cat === c.name} onClick={() => handleCatPick(c.name)} className={`flex flex-col items-center gap-1 p-2 rounded-xl border-2 ${cat === c.name ? `${accent.border} ${dark ? accent.bgLightDark : accent.bgLight}` : (dark ? 'border-slate-600 bg-slate-700' : 'border-slate-200 bg-white')}`}>
+              <button key={c.name} aria-pressed={cat === c.name} onClick={() => handleCatPick(c.name)} className={`flex flex-col items-center gap-1 p-2 rounded-xl border-2 min-w-0 ${cat === c.name ? `${accent.border} ${dark ? accent.bgLightDark : accent.bgLight}` : (dark ? 'border-slate-600 bg-slate-700' : 'border-slate-200 bg-white')}`}>
                 <span className="text-2xl" aria-hidden="true">{c.emoji}</span>
-                <span className="text-xs font-medium leading-tight text-center">{c.name}</span>
+                <span className="text-xs font-medium leading-tight text-center truncate max-w-full">{c.name}</span>
               </button>
             ))}
           </div>
@@ -2610,27 +2644,27 @@ function TransactionDetailSheet({ accent, dark, fmt, tx, cats, goals, settings, 
 
       <div className={`${dark ? 'bg-slate-700' : 'bg-slate-50'} rounded-xl divide-y ${dark ? 'divide-slate-600' : 'divide-slate-200'} mb-4`}>
         <div className="flex items-center gap-3 px-4 py-3">
-          <Calendar className="w-4 h-4 text-slate-400" aria-hidden="true" />
+          <Calendar className="w-4 h-4 text-slate-400 flex-shrink-0" aria-hidden="true" />
           <span className="text-xs text-slate-500 flex-1">Datum</span>
           <span className="text-sm font-medium">{dateLabel}</span>
         </div>
         <div className="flex items-center gap-3 px-4 py-3">
-          <Tag className="w-4 h-4 text-slate-400" aria-hidden="true" />
+          <Tag className="w-4 h-4 text-slate-400 flex-shrink-0" aria-hidden="true" />
           <span className="text-xs text-slate-500 flex-1">Categorie</span>
           <span className="text-sm font-medium">{cat.emoji} {tx.cat}</span>
         </div>
         {linkedGoal && (
           <div className="flex items-center gap-3 px-4 py-3">
-            <Target className="w-4 h-4 text-slate-400" aria-hidden="true" />
+            <Target className="w-4 h-4 text-slate-400 flex-shrink-0" aria-hidden="true" />
             <span className="text-xs text-slate-500 flex-1">Spaardoel</span>
-            <span className="text-sm font-medium">{linkedGoal.emoji} {linkedGoal.name}</span>
+            <span className="text-sm font-medium truncate">{linkedGoal.emoji} {linkedGoal.name}</span>
           </div>
         )}
         {tx.note && (
           <div className="flex items-start gap-3 px-4 py-3">
-            <FileText className="w-4 h-4 text-slate-400 mt-0.5" aria-hidden="true" />
+            <FileText className="w-4 h-4 text-slate-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
             <span className="text-xs text-slate-500 mt-0.5">Notitie</span>
-            <span className="text-sm font-medium flex-1 text-right">{tx.note}</span>
+            <span className="text-sm font-medium flex-1 text-right break-words">{tx.note}</span>
           </div>
         )}
         {tx.photo && (
@@ -2754,7 +2788,7 @@ function TransactionEditView({ accent, dark, settings, recentDescs, transactions
 
   return (
     <Sheet accent={accent} dark={dark} onClose={onClose} title="Bewerken" leftAction={
-      <button aria-label="Terug" onClick={onBack} className={`w-9 h-9 rounded-full ${dark ? 'bg-slate-700' : 'bg-slate-100'} flex items-center justify-center`}>
+      <button aria-label="Terug" onClick={onBack} className={`w-9 h-9 rounded-full ${dark ? 'bg-slate-700' : 'bg-slate-100'} flex items-center justify-center flex-shrink-0`}>
         <ArrowLeft className="w-5 h-5" aria-hidden="true" />
       </button>
     }>
@@ -2784,8 +2818,8 @@ function TransactionEditView({ accent, dark, settings, recentDescs, transactions
           </button>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-3xl font-bold text-slate-400" aria-hidden="true">€</span>
-          <input id="edit-amount" type="text" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0,00" className="flex-1 text-3xl font-bold bg-transparent focus:outline-none placeholder-slate-300" />
+          <span className="text-3xl font-bold text-slate-400 flex-shrink-0" aria-hidden="true">€</span>
+          <input id="edit-amount" type="text" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0,00" className="flex-1 min-w-0 text-3xl font-bold bg-transparent focus:outline-none placeholder-slate-300" />
         </div>
         <div className={`h-px mt-2 ${amount && !validAmount ? 'bg-rose-300' : (dark ? 'bg-slate-700' : 'bg-slate-200')}`} />
         {showCalc && <div className="mt-3"><CalcKeypad value={amount} onChange={setAmount} accent={accent} dark={dark} /></div>}
@@ -2807,9 +2841,9 @@ function TransactionEditView({ accent, dark, settings, recentDescs, transactions
         <label className="text-xs font-medium text-slate-500 block mb-2">Categorie</label>
         <div className="grid grid-cols-4 gap-2">
           {filtered.map(c => (
-            <button key={c.name} onClick={() => setCat(c.name)} className={`flex flex-col items-center gap-1 p-2 rounded-xl border-2 ${cat === c.name ? `${accent.border} ${dark ? accent.bgLightDark : accent.bgLight}` : (dark ? 'border-slate-600 bg-slate-700' : 'border-slate-200 bg-white')}`}>
+            <button key={c.name} onClick={() => setCat(c.name)} className={`flex flex-col items-center gap-1 p-2 rounded-xl border-2 min-w-0 ${cat === c.name ? `${accent.border} ${dark ? accent.bgLightDark : accent.bgLight}` : (dark ? 'border-slate-600 bg-slate-700' : 'border-slate-200 bg-white')}`}>
               <span className="text-2xl" aria-hidden="true">{c.emoji}</span>
-              <span className="text-xs font-medium leading-tight text-center">{c.name}</span>
+              <span className="text-xs font-medium leading-tight text-center truncate max-w-full">{c.name}</span>
             </button>
           ))}
         </div>
@@ -2884,8 +2918,8 @@ function SplitSheet({ accent, dark, fmt, tx, cats, onClose, onSave }) {
             </div>
             <input value={p.desc} onChange={e => setParts(prev => prev.map((x, j) => j === i ? { ...x, desc: e.target.value } : x))} placeholder="Beschrijving" className={`w-full ${inputBase} border rounded-lg px-3 py-2 text-sm`} />
             <div className="grid grid-cols-2 gap-2">
-              <input type="number" step="0.01" value={p.amount} onChange={e => setParts(prev => prev.map((x, j) => j === i ? { ...x, amount: parseFloat(e.target.value) || 0 } : x))} placeholder="Bedrag" className={`${inputBase} border rounded-lg px-3 py-2 text-sm`} />
-              <select value={p.cat} onChange={e => setParts(prev => prev.map((x, j) => j === i ? { ...x, cat: e.target.value } : x))} className={`${inputBase} border rounded-lg px-2 py-2 text-sm`}>
+              <input type="number" step="0.01" value={p.amount} onChange={e => setParts(prev => prev.map((x, j) => j === i ? { ...x, amount: parseFloat(e.target.value) || 0 } : x))} placeholder="Bedrag" className={`${inputBase} border rounded-lg px-3 py-2 text-sm min-w-0`} />
+              <select value={p.cat} onChange={e => setParts(prev => prev.map((x, j) => j === i ? { ...x, cat: e.target.value } : x))} className={`${inputBase} border rounded-lg px-2 py-2 text-sm min-w-0`}>
                 {cats.map(c => <option key={c.name} value={c.name}>{c.emoji} {c.name}</option>)}
               </select>
             </div>
@@ -2939,9 +2973,9 @@ function SearchSheet({ accent, dark, fmt, fmtShort, transactions, cats, query, s
               <div className="w-10 h-10 rounded-full flex items-center justify-center text-base flex-shrink-0" style={{ backgroundColor: c.color + '20' }} aria-hidden="true">{c.emoji}</div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-medium truncate">{t.desc}</div>
-                <div className="text-xs text-slate-500">{d.getDate()} {MONTHS_SHORT[d.getMonth()]} {d.getFullYear()} · {t.cat}</div>
+                <div className="text-xs text-slate-500 truncate">{d.getDate()} {MONTHS_SHORT[d.getMonth()]} {d.getFullYear()} · {t.cat}</div>
               </div>
-              <div className="text-sm font-semibold whitespace-nowrap">{fmtShort(t.amount)}</div>
+              <div className="text-sm font-semibold whitespace-nowrap flex-shrink-0">{fmtShort(t.amount)}</div>
             </button>
           );
         })}
@@ -2966,11 +3000,11 @@ function RecurringSheet({ accent, dark, fmt, transactions, setTransactions, cats
       <div className="grid grid-cols-2 gap-2 mb-4">
         <div className={`${dark ? 'bg-emerald-900' : 'bg-emerald-50'} rounded-xl p-3`}>
           <div className={`text-xs ${dark ? 'text-emerald-300' : 'text-emerald-700'} flex items-center gap-1`}><TrendingUp className="w-3 h-3" aria-hidden="true" /> Maandelijks in</div>
-          <div className={`text-lg font-bold mt-1 ${dark ? 'text-emerald-300' : 'text-emerald-700'}`}>{fmt(monthlyIn)}</div>
+          <div className={`text-lg font-bold mt-1 ${dark ? 'text-emerald-300' : 'text-emerald-700'} truncate`}>{fmt(monthlyIn)}</div>
         </div>
         <div className={`${dark ? 'bg-rose-900' : 'bg-rose-50'} rounded-xl p-3`}>
           <div className={`text-xs ${dark ? 'text-rose-300' : 'text-rose-700'} flex items-center gap-1`}><TrendingDown className="w-3 h-3" aria-hidden="true" /> Maandelijks uit</div>
-          <div className={`text-lg font-bold mt-1 ${dark ? 'text-rose-300' : 'text-rose-700'}`}>{fmt(monthlyOut)}</div>
+          <div className={`text-lg font-bold mt-1 ${dark ? 'text-rose-300' : 'text-rose-700'} truncate`}>{fmt(monthlyOut)}</div>
         </div>
       </div>
       {recurring.length === 0 ? (
@@ -2989,13 +3023,13 @@ function RecurringSheet({ accent, dark, fmt, transactions, setTransactions, cats
                 <div className="w-10 h-10 rounded-full flex items-center justify-center text-lg flex-shrink-0" style={{ backgroundColor: c.color + '20' }} aria-hidden="true">{c.emoji}</div>
                 <div className="flex-1 min-w-0">
                   <div className={`text-sm font-medium truncate ${paused ? 'line-through opacity-60' : ''}`}>{t.desc}</div>
-                  <div className="text-xs text-slate-500">{paused ? 'Gepauzeerd' : 'Actief'} · {t.cat}</div>
+                  <div className="text-xs text-slate-500 truncate">{paused ? 'Gepauzeerd' : 'Actief'} · {t.cat}</div>
                 </div>
-                <div className={`text-sm font-semibold ${paused ? 'opacity-60' : ''}`}>{fmt(t.amount)}</div>
-                <button aria-label={paused ? 'Hervatten' : 'Pauzeren'} onClick={() => togglePause(t.id)} className={`p-2 rounded-lg ${dark ? 'bg-slate-600' : 'bg-white'}`}>
+                <div className={`text-sm font-semibold flex-shrink-0 ${paused ? 'opacity-60' : ''}`}>{fmt(t.amount)}</div>
+                <button aria-label={paused ? 'Hervatten' : 'Pauzeren'} onClick={() => togglePause(t.id)} className={`p-2 rounded-lg ${dark ? 'bg-slate-600' : 'bg-white'} flex-shrink-0`}>
                   {paused ? <Play className="w-4 h-4" aria-hidden="true" /> : <Pause className="w-4 h-4" aria-hidden="true" />}
                 </button>
-                <button aria-label="Herhaling stoppen" onClick={() => stop(t.id)} className={`p-2 rounded-lg ${dark ? 'bg-slate-600' : 'bg-white'} text-rose-500`}>
+                <button aria-label="Herhaling stoppen" onClick={() => stop(t.id)} className={`p-2 rounded-lg ${dark ? 'bg-slate-600' : 'bg-white'} text-rose-500 flex-shrink-0`}>
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
@@ -3073,8 +3107,8 @@ function SettingsSheet({ accent, dark, settings, setSettings, transactions, cats
           </div>
 
           <div className={`flex items-center gap-3 ${dark ? 'bg-slate-700' : 'bg-slate-50'} border ${dark ? 'border-slate-600' : 'border-slate-200'} rounded-xl px-4 py-3 mb-3`}>
-            <Lightbulb className="w-5 h-5 text-amber-500" aria-hidden="true" />
-            <div className="flex-1">
+            <Lightbulb className="w-5 h-5 text-amber-500 flex-shrink-0" aria-hidden="true" />
+            <div className="flex-1 min-w-0">
               <div className="text-sm font-semibold">Slimme inzichten</div>
               <p className="text-xs text-slate-500">Toon automatische tips op Home</p>
             </div>
@@ -3228,7 +3262,7 @@ function CategoryManagerSheet({ accent, dark, cats, transactions, onSave, onDele
     return (
       <Sheet accent={accent} dark={dark} onClose={onClose}
         title={isNew ? `Nieuwe ${TYPE_LABEL[titleType].toLowerCase()}-categorie` : `${TYPE_LABEL[titleType]}-categorie bewerken`}
-        leftAction={<button aria-label="Terug" onClick={() => setEditing(null)} className={`w-9 h-9 rounded-full ${dark ? 'bg-slate-700' : 'bg-slate-100'} flex items-center justify-center`}><ArrowLeft className="w-5 h-5" aria-hidden="true" /></button>}
+        leftAction={<button aria-label="Terug" onClick={() => setEditing(null)} className={`w-9 h-9 rounded-full ${dark ? 'bg-slate-700' : 'bg-slate-100'} flex items-center justify-center flex-shrink-0`}><ArrowLeft className="w-5 h-5" aria-hidden="true" /></button>}
       >
         <CategoryEditForm accent={accent} dark={dark} initial={formInitial} newType={newType}
           existingNames={cats.map(c => c.name)} canDelete={canDelete}
@@ -3281,7 +3315,7 @@ function CategorySection({ accent, dark, title, cats, txCountByCat, onSelect, on
                   <div className="text-xs text-slate-500">{count} {count === 1 ? 'transactie' : 'transacties'}</div>
                 </div>
               </button>
-              <div className="flex flex-col">
+              <div className="flex flex-col flex-shrink-0">
                 <button aria-label="Omhoog" disabled={i === 0} onClick={() => onMove(c.name, -1)} className={`p-1 ${dark ? 'text-slate-300' : 'text-slate-500'} disabled:opacity-30`}>
                   <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
@@ -3289,7 +3323,7 @@ function CategorySection({ accent, dark, title, cats, txCountByCat, onSelect, on
                   <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
-              <button aria-label={`${c.name} bewerken`} onClick={() => onSelect(c)} className="p-2 text-slate-400">
+              <button aria-label={`${c.name} bewerken`} onClick={() => onSelect(c)} className="p-2 text-slate-400 flex-shrink-0">
                 <Pencil className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
@@ -3340,8 +3374,8 @@ function CategoryEditForm({ accent, dark, initial, newType, existingNames, canDe
         <div className="mb-4">
           <label className="text-xs font-medium text-slate-500 block mb-1" htmlFor="cat-budget">Maandbudget (optioneel)</label>
           <div className="flex items-center gap-2">
-            <span className="text-lg font-bold text-slate-400" aria-hidden="true">€</span>
-            <input id="cat-budget" type="number" value={budget} onChange={e => setBudget(e.target.value)} placeholder="0" className={`flex-1 ${inputBase} border rounded-xl px-3 py-2.5`} />
+            <span className="text-lg font-bold text-slate-400 flex-shrink-0" aria-hidden="true">€</span>
+            <input id="cat-budget" type="number" value={budget} onChange={e => setBudget(e.target.value)} placeholder="0" className={`flex-1 min-w-0 ${inputBase} border rounded-xl px-3 py-2.5`} />
           </div>
         </div>
       )}
@@ -3416,7 +3450,7 @@ function KeyboardHelpSheet({ accent, dark, onClose }) {
         {shortcuts.map((s, i) => (
           <div key={i} className={`flex items-center justify-between ${dark ? 'bg-slate-700' : 'bg-slate-50'} rounded-xl px-4 py-2.5`}>
             <span className="text-sm">{s.desc}</span>
-            <div className="flex gap-1">
+            <div className="flex gap-1 flex-shrink-0">
               {s.keys.map((k, j) => (
                 <kbd key={j} className={`px-2 py-1 text-xs font-mono font-semibold rounded ${dark ? 'bg-slate-800 text-slate-200 border-slate-600' : 'bg-white border-slate-300 text-slate-700'} border shadow-sm`}>
                   {k === 'Ctrl' ? cmdKey : k}
@@ -3443,13 +3477,15 @@ function ToggleSwitch({ checked, onChange, accent, label }) {
 }
 
 // ============================================================
-// SHEET — met keyboard scroll fix
+// SHEET — met visualViewport voor keyboard-scroll + overflow-x-hidden
 // ============================================================
 function Sheet({ accent, dark, children, onClose, title, leftAction }) {
   const [dragY, setDragY] = useState(0);
   const [closing, setClosing] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
   const [inputFocused, setInputFocused] = useState(false);
+  const [vvHeight, setVvHeight] = useState(null); // FIX 4: zichtbare hoogte (krimpt bij open toetsenbord)
+  const [vvOffsetTop, setVvOffsetTop] = useState(0);
   const sheetRef = useRef(null);
   const startY = useRef(0);
   const dragging = useRef(false);
@@ -3457,6 +3493,23 @@ function Sheet({ accent, dark, children, onClose, title, leftAction }) {
   const lastFocusedBeforeOpen = useRef(null);
 
   const CLOSE_THRESHOLD = 100;
+
+  // FIX 4: meet visualViewport zodat sheet krimpt wanneer toetsenbord opent → scrollbaar binnen zichtbare ruimte
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const update = () => {
+      setVvHeight(vv.height);
+      setVvOffsetTop(vv.offsetTop || 0);
+    };
+    update();
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    return () => {
+      vv.removeEventListener('resize', update);
+      vv.removeEventListener('scroll', update);
+    };
+  }, []);
 
   useEffect(() => {
     const body = document.body;
@@ -3492,7 +3545,7 @@ function Sheet({ accent, dark, children, onClose, title, leftAction }) {
   }, []);
 
   const canStartDrag = (target) => {
-    // FIX: bij open toetsenbord nooit een drag starten — zo werkt scrollen natuurlijk
+    // FIX 4: bij open toetsenbord nooit een drag starten — zo werkt native scrollen
     if (inputFocused) return false;
     if (sheetRef.current && sheetRef.current.scrollTop > 0) return false;
     if (!target) return true;
@@ -3538,7 +3591,7 @@ function Sheet({ accent, dark, children, onClose, title, leftAction }) {
     setTimeout(onClose, 220);
   };
 
-  // FIX: backdrop tap met open toetsenbord blurt eerst input — pas tweede tap sluit
+  // FIX 4: backdrop-tap met open toetsenbord blurt eerst input → tweede tap sluit
   const handleBackdropClick = () => {
     if (inputFocused && document.activeElement && document.activeElement.blur) {
       document.activeElement.blur();
@@ -3547,11 +3600,21 @@ function Sheet({ accent, dark, children, onClose, title, leftAction }) {
     requestClose();
   };
 
+  // FIX 4: dynamische maxHeight zorgt dat sheet altijd binnen zichtbare ruimte past
+  const dynamicMaxHeight = vvHeight ? `${vvHeight}px` : undefined;
+
+  const baseSheetStyle = {
+    maxHeight: dynamicMaxHeight,
+    // Anker de sheet aan de onderkant van de zichtbare viewport, niet de hele pagina,
+    // zodat hij netjes boven het toetsenbord blijft
+    marginBottom: vvHeight ? `${Math.max(0, (window.innerHeight - vvHeight - vvOffsetTop))}px` : undefined,
+  };
+
   const sheetStyle = closing
-    ? { transform: 'translateY(100%)', transition: 'transform 0.22s ease-in' }
+    ? { ...baseSheetStyle, transform: 'translateY(100%)', transition: 'transform 0.22s ease-in' }
     : hasInteracted
-      ? { transform: `translateY(${dragY}px)`, transition: dragging.current ? 'none' : 'transform 0.22s ease-out' }
-      : { animation: 'sheetSlideUp 0.25s ease-out' };
+      ? { ...baseSheetStyle, transform: `translateY(${dragY}px)`, transition: dragging.current ? 'none' : 'transform 0.22s ease-out' }
+      : { ...baseSheetStyle, animation: 'sheetSlideUp 0.25s ease-out' };
 
   const backdropStyle = closing ? { opacity: 0, transition: 'opacity 0.22s ease-in' } : {};
   const bg = dark ? 'bg-slate-900 text-slate-100' : 'bg-white text-slate-900';
@@ -3561,7 +3624,8 @@ function Sheet({ accent, dark, children, onClose, title, leftAction }) {
       <div className="absolute inset-0 bg-black bg-opacity-50" style={backdropStyle} aria-hidden="true" />
       <div
         ref={sheetRef}
-        className={`relative ${bg} w-full max-w-md rounded-t-3xl p-5 max-h-screen overflow-y-auto overscroll-contain touch-pan-y`}
+        // FIX 3: overflow-x-hidden voorkomt onbedoeld horizontaal scrollen
+        className={`relative ${bg} w-full max-w-md rounded-t-3xl p-5 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y`}
         onClick={(e) => e.stopPropagation()}
         style={sheetStyle}
         onTouchStart={(e) => handleStart(e.touches[0].clientY, e.target)}
@@ -3574,16 +3638,17 @@ function Sheet({ accent, dark, children, onClose, title, leftAction }) {
         onMouseLeave={() => { if (dragging.current) handleEnd(); }}
       >
         <div className={`w-12 h-1 ${dark ? 'bg-slate-600' : 'bg-slate-300'} rounded-full mx-auto mb-4`} aria-hidden="true" />
-        <div className="flex items-center gap-2 mb-4">
+        {/* FIX 3: min-w-0 op header voor correct truncatiegedrag, geen horizontale overflow */}
+        <div className="flex items-center gap-2 mb-4 min-w-0">
           {leftAction}
-          <h2 className="text-lg font-bold flex-1">{title}</h2>
-          <button aria-label="Sluiten" onClick={requestClose} className={`w-9 h-9 rounded-full ${dark ? 'bg-slate-700' : 'bg-slate-100'} flex items-center justify-center`}>
+          <h2 className="text-lg font-bold flex-1 min-w-0 truncate">{title}</h2>
+          <button aria-label="Sluiten" onClick={requestClose} className={`w-9 h-9 rounded-full ${dark ? 'bg-slate-700' : 'bg-slate-100'} flex items-center justify-center flex-shrink-0`}>
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
         {children}
         {/* Extra scroll-ruimte zodat ook met open toetsenbord alles bereikbaar blijft */}
-        {inputFocused && <div aria-hidden="true" className="h-64" />}
+        {inputFocused && <div aria-hidden="true" className="h-32" />}
         <style>{`@keyframes sheetSlideUp { from { transform: translateY(100%); } to { transform: translateY(0); } } .scrollbar-hide::-webkit-scrollbar { display: none; } .scrollbar-hide { scrollbar-width: none; }`}</style>
       </div>
     </div>
